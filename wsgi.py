@@ -3,6 +3,7 @@ from flask.cli import with_appcontext, AppGroup
 
 from App.database import db, get_migrate
 from App.models import User
+#from App.models import Student
 from App.main import create_app
 from App.controllers import ( create_user, get_all_users_json, get_all_users, initialize )
 
@@ -32,9 +33,14 @@ user_cli = AppGroup('user', help='User object commands')
 @user_cli.command("create", help="Creates a user")
 @click.argument("username", default="rob")
 @click.argument("password", default="robpass")
-def create_user_command(username, password):
-    create_user(username, password)
-    print(f'{username} created!')
+@click.option("--role", "-r",
+              type=click.Choice(["user", "staff", "student", "employer"], case_sensitive=False),
+              default="user",
+              show_default=True,
+              help="Role for the new user")
+def create_user_command(username, password,role):
+    create_user(username, password,role)
+    print(f'User: {username} sucessfully created with the role {role}!')
 
 # this command will be : flask user create bob bobpass
 

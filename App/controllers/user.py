@@ -1,11 +1,25 @@
-from App.models import User
+from App.models.user import User
+from App.models.staff import Staff
+from App.models.student import Student
+from App.models.employer import Employer
 from App.database import db
 
-def create_user(username, password):
-    newuser = User(username=username, password=password)
-    db.session.add(newuser)
-    db.session.commit()
-    return newuser
+ALLOWED_ROLES = {"user", "staff", "student", "employer"}
+
+def create_user(username, password,role="user"):
+    roleGiven = (role or "user").strip().lower()
+    
+    if roleGiven not in ALLOWED_ROLES:
+        raise ValueError(f"Invalid role '{role}'. Choose from: {', '.join(ALLOWED_ROLES)}")
+
+    if roleGiven == "staff":
+        obj = Staff(username=username, password=password)
+    elif roleGiven == "student":
+        obj = Student(username=username, password=password)
+    elif roleGiven == "employer":
+        obj = Employer(username=username, password=password)
+    else:
+        obj = User(username=username, password=password, role="user")
 
 def get_user_by_username(username):
     result = db.session.execute(db.select(User).filter_by(username=username))
