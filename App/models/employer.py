@@ -4,9 +4,11 @@ from .user import User
 class Employer (User):
     __tablename__ = "employer"
     user_id = db.Column(db.Integer, db.ForeignKey("users.user_id"), primary_key=True)
+    company = db.Column(db.String(200), nullable=True)
+    positions = db.relationship("InternshipPosition", back_populates="employer", cascade="all, delete-orphan")
 
     __mapper_args__ = {
-        "polymorphic_identity": "employeer"
+        "polymorphic_identity": "employer"
     }
     def __init__(self, username, password):
        super().__init__(username, password,role="employer")
@@ -16,9 +18,22 @@ class Employer (User):
             'employeer_id': self.user_id,
             'username': self.username
         }
-    def viewApplicantShortlist():
-        pass
-    def acceptRejectStudent():
-        pass
-    def addResponse():
-        pass
+    def create_internship_position(self, *, title, start_date, end_date, company=None, is_available=True):
+        from .internship_position import InternshipPosition  # local import avoids circulars
+        pos = InternshipPosition(
+            employer_id=self.user_id,
+            title=title,
+            start_date=start_date,
+            end_date=end_date,
+            company=company or self.company or "Unknown",
+            is_available=is_available,
+        )
+        db.session.add(pos)
+        return pos
+
+    def student_decision(self, position, *, student_id=None, accept: bool = True):
+        if accept:
+            position.selected_student_id = student_id
+        else:
+            position.selected_student_id = None
+        position.update_availability()

@@ -20,6 +20,9 @@ def create_user(username, password,role="user"):
         obj = Employer(username=username, password=password)
     else:
         obj = User(username=username, password=password, role="user")
+    db.session.add(obj)
+    db.session.commit()
+    return  obj
 
 def get_user_by_username(username):
     result = db.session.execute(db.select(User).filter_by(username=username))

@@ -1,34 +1,50 @@
+
+# Internship Platform
+
 [![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/#https://github.com/uwidcit/flaskmvc)
 <a href="https://render.com/deploy?repo=https://github.com/uwidcit/flaskmvc">
-  <img src="https://render.com/images/deploy-to-render-button.svg" alt="Deploy to Render">
+<img src="https://render.com/images/deploy-to-render-button.svg" alt="Deploy to Render">
 </a>
 
 ![Tests](https://github.com/uwidcit/flaskmvc/actions/workflows/dev.yml/badge.svg)
 
-# Flask MVC Template
-A template for flask applications structured in the Model View Controller pattern [Demo](https://dcit-flaskmvc.herokuapp.com/). [Postman Collection](https://documenter.getpostman.com/view/583570/2s83zcTnEJ)
+## Overview
 
+This project is a Flask-based Internship Platform structured using the Model-View-Controller (MVC) pattern. It provides a robust backend for managing users, staff, students, employers, internship positions, and shortlisting workflows.
 
-# Dependencies
-* Python3/pip3
-* Packages listed in requirements.txt
+---
 
-# Installing Dependencies
-```bash
-$ pip install -r requirements.txt
+## Demo
+
+- [Postman Collection](#) <!-- Add link if available -->
+
+---
+
+## Dependencies
+
+- Python 3 (with pip)
+- All required packages are listed in `requirements.txt`
+
+---
+
+## Installation
+
+Install dependencies:
+
+```sh
+pip install -r requirements.txt
 ```
 
-# Configuration Management
+---
 
+## Configuration Management
 
-Configuration information such as the database url/port, credentials, API keys etc are to be supplied to the application. However, it is bad practice to stage production information in publicly visible repositories.
-Instead, all config is provided by a config file or via [environment variables](https://linuxize.com/post/how-to-set-and-list-environment-variables-in-linux/).
+**Never commit sensitive config (DB URLs, credentials, API keys).**
 
-## In Development
+### Development
 
-When running the project in a development environment (such as gitpod) the app is configured via default_config.py file in the App folder. By default, the config for development uses a sqlite database.
+Edit `App/default_config.py` (uses SQLite by default):
 
-default_config.py
 ```python
 SQLALCHEMY_DATABASE_URI = "sqlite:///temp-database.db"
 SECRET_KEY = "secret key"
@@ -36,158 +52,229 @@ JWT_ACCESS_TOKEN_EXPIRES = 7
 ENV = "DEVELOPMENT"
 ```
 
-These values would be imported and added to the app in load_config() function in config.py
+`config.py` loads these in `load_config()` when `ENV=DEVELOPMENT`.
 
-config.py
-```python
-# must be updated to inlude addtional secrets/ api keys & use a gitignored custom-config file instad
-def load_config():
-    config = {'ENV': os.environ.get('ENV', 'DEVELOPMENT')}
-    delta = 7
-    if config['ENV'] == "DEVELOPMENT":
-        from .default_config import JWT_ACCESS_TOKEN_EXPIRES, SQLALCHEMY_DATABASE_URI, SECRET_KEY
-        config['SQLALCHEMY_DATABASE_URI'] = SQLALCHEMY_DATABASE_URI
-        config['SECRET_KEY'] = SECRET_KEY
-        delta = JWT_ACCESS_TOKEN_EXPIRES
-...
+### Production
+
+Set environment variables in your deployment platform (e.g., Render “Environment” tab).
+
+---
+
+## Running the Project
+
+### Development
+
+```sh
+flask run
 ```
 
-## In Production
+### Production (with Gunicorn)
 
-When deploying your application to production/staging you must pass
-in configuration information via environment tab of your render project's dashboard.
-
-![perms](./images/fig1.png)
-
-# Flask Commands
-
-wsgi.py is a utility script for performing various tasks related to the project. You can use it to import and test any code in the project. 
-You just need create a manager command function, for example:
-
-```python
-# inside wsgi.py
-
-user_cli = AppGroup('user', help='User object commands')
-
-@user_cli.cli.command("create-user")
-@click.argument("username")
-@click.argument("password")
-def create_user_command(username, password):
-    create_user(username, password)
-    print(f'{username} created!')
-
-app.cli.add_command(user_cli) # add the group to the cli
-
+```sh
+gunicorn wsgi:app
 ```
 
-Then execute the command invoking with flask cli with command name and the relevant parameters
+---
 
-```bash
-$ flask user create bob bobpass
+## Database Initialization (Seeding Demo Data)
+
+Run this once per fresh database (or to reset dev data):
+
+```sh
+flask init
 ```
 
+This seeds:
+- Staff: alice, bob
+- Students: charlie, dana, evan
+- Employers: frank (ACME Corp), grace (Globex Ltd)
+- Internship Positions (future-dated):
+	- Data Analyst Intern (frank / ACME)
+	- Software Engineer Intern (frank / ACME)
+	- Marketing Intern (grace / Globex)
+- Shortlists:
+	- Position 1: charlie (accepted, note set), dana (rejected)
+	- Position 2: evan (shortlisted)
+	- Position 3: dana (shortlisted)
 
-# Running the Project
+---
 
-_For development run the serve command (what you execute):_
-```bash
-$ flask run
+## Database Migrations
+
+If you change models, run:
+
+```sh
+flask db init   # first time only
+flask db migrate
+flask db upgrade
+flask db --help
 ```
 
-_For production using gunicorn (what the production server executes):_
-```bash
-$ gunicorn wsgi:app
+---
+
+## Project CLI Commands
+
+All commands are implemented in `wsgi.py` and call into controllers/models to keep MVC clean.
+
+Tip: Run `flask --help` and `flask <group> --help` for options.
+
+### User Management
+
+Create and list users by role:
+
+```sh
+# Create a user (role: user|staff|student|employer)
+flask user create <username> <password> -r <role>
+
+# List all users
+flask user list
 ```
 
-# Deploying
-You can deploy your version of this app to render by clicking on the "Deploy to Render" link above.
+**Examples:**
 
-# Initializing the Database
-When connecting the project to a fresh empty database ensure the appropriate configuration is set then file then run the following command. This must also be executed once when running the app on heroku by opening the heroku console, executing bash and running the command in the dyno.
-
-```bash
-$ flask init
+```sh
+flask user create alex s3cret -r student
+flask user create acmeadmin admin123 -r employer
 ```
 
-# Database Migrations
-If changes to the models are made, the database must be'migrated' so that it can be synced with the new models.
-Then execute following commands using manage.py. More info [here](https://flask-migrate.readthedocs.io/en/latest/)
+### Staff
 
-```bash
-$ flask db init
-$ flask db migrate
-$ flask db upgrade
-$ flask db --help
+Shortlist students for a position (interactive) and list staff:
+
+```sh
+# Interactive: choose staff → choose position → see current shortlist → add student IDs
+flask staff shortlist_student
+
+# Optionally preselect values
+flask staff shortlist_student --staff-id 1
+flask staff shortlist_student --position-id 2
+flask staff shortlist_student --staff-id 1 --position-id 2 --note "Top candidate"
+
+# List staff accounts
+flask staff list
 ```
 
-# Testing
+**What it does:**
+- Shows all staff and positions
+- Displays the current shortlist
+- Lists students not yet shortlisted for that position
+- Lets you add one or more `student_ids` (comma-separated)
 
-## Unit & Integration
-Unit and Integration tests are created in the App/test. You can then create commands to run them. Look at the unit test command in wsgi.py for example
+### Shortlist (View)
 
-```python
-@test.command("user", help="Run User tests")
-@click.argument("type", default="all")
-def user_tests_command(type):
-    if type == "unit":
-        sys.exit(pytest.main(["-k", "UserUnitTests"]))
-    elif type == "int":
-        sys.exit(pytest.main(["-k", "UserIntegrationTests"]))
-    else:
-        sys.exit(pytest.main(["-k", "User"]))
+Display shortlisted students for a position:
+
+```sh
+# Interactive: pick a position to view
+flask shortlist display
+
+# Direct: pass the position id
+flask shortlist display --position-id 1
 ```
 
-You can then execute all user tests as follows
+Shows for each entry: `student_id`, `username`, `status` (shortlisted|accepted|rejected), and `note`.
 
-```bash
-$ flask test user
+### Employer
+
+Create positions and accept/reject shortlisted students:
+
+```sh
+# Create a new position (interactive; prompts for employer, title, dates)
+flask employer create_position
+
+# With arguments
+flask employer create_position --employer-id 3 --title "Data Intern" --start 2025-10-15 --end 2026-03-31 --company "ACME Corp"
+
+# Accept/reject a student from the shortlist (interactive)
+flask employer decide --accept
+flask employer decide --reject
+
+# Direct (skip prompts) and prompt for note on accept if omitted
+flask employer decide --employer-id 3 --position-id 2 --student-id 5 --accept
+flask employer decide --employer-id 3 --position-id 2 --student-id 6 --reject --note "Not a fit this term"
 ```
 
-You can also supply "unit" or "int" at the end of the comand to execute only unit or integration tests.
+**What it does:**
+- `create_position` calls `Employer.create_internship_position(...)`
+- `decide` updates the shortlist row (status + note) and calls `Employer.student_decision(...)` to set/clear the position’s `selected_student_id` and `is_available`
+- On accept, you’ll be prompted to add a note (if not provided)
 
-You can run all application tests with the following command
+### Student
 
-```bash
-$ pytest
+View employer feedback (status + note) for a student:
+
+```sh
+# Interactive: pick a student to view feedback
+flask student view_feedback
+
+# Optionally filter by status
+flask student view_feedback --status accepted
+flask student view_feedback --student-id 5 --status rejected
 ```
 
-## Test Coverage
+Shows for each shortlisted position: `position_id`, `title`, `company`, `employer_username`, `status`, `note`.
 
-You can generate a report on your test coverage via the following command
+---
 
-```bash
-$ coverage report
+## Testing
+
+```sh
+# Run user tests
+flask test user
+
+# Only unit / only integration
+flask test user unit
+flask test user int
+
+# Run all tests
+pytest
+
+# Coverage
+coverage report
+coverage html  # outputs ./htmlcov
 ```
 
-You can also generate a detailed html report in a directory named htmlcov with the following comand
+---
 
-```bash
-$ coverage html
-```
+## Troubleshooting
 
-# Troubleshooting
+### Views Returning 404
 
-## Views 404ing
-
-If your newly created views are returning 404 ensure that they are added to the list in main.py.
+Ensure your new views are imported and included in `App/main.py`:
 
 ```python
 from App.views import (
-    user_views,
-    index_views
+		user_views,
+		index_views, # add new views here
 )
 
-# New views must be imported and added to this list
 views = [
-    user_views,
-    index_views
+		user_views,
+		index_views,
+		# add new views here
 ]
 ```
 
-## Cannot Update Workflow file
+### GitHub Actions / Gitpod Workflow Updates
 
-If you are running into errors in gitpod when updateding your github actions file, ensure your [github permissions](https://gitpod.io/integrations) in gitpod has workflow enabled ![perms](./images/gitperms.png)
+Enable “Workflows” permission in Gitpod → GitHub integrations (see `images/gitperms.png`).
 
-## Database Issues
+### Database Issues
 
-If you are adding models you may need to migrate the database with the commands given in the previous database migration section. Alternateively you can delete you database file.
+After model changes, run migrations (or in dev, `flask init` to drop/recreate seed data).
+
+If you changed relationships/columns and see mapper errors, ensure both sides’ `back_populates` names match.
+
+### Python 3.9 Typing
+
+If you’re on Python 3.9, use `Optional[str]` instead of `str | None` in function annotations.
+
+---
+
+## Deploying
+
+Click **Deploy to Render** above and set production environment variables in your Render project. Then initialize the database once in the shell:
+
+```sh
+flask init
+```
