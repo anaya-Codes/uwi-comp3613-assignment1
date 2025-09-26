@@ -1,4 +1,3 @@
-
 # Internship Platform
 
 [![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/#https://github.com/uwidcit/flaskmvc)
@@ -85,17 +84,18 @@ flask init
 ```
 
 This seeds:
+
 - Staff: alice, bob
 - Students: charlie, dana, evan
 - Employers: frank (ACME Corp), grace (Globex Ltd)
 - Internship Positions (future-dated):
-	- Data Analyst Intern (frank / ACME)
-	- Software Engineer Intern (frank / ACME)
-	- Marketing Intern (grace / Globex)
+  - Data Analyst Intern (frank / ACME)
+  - Software Engineer Intern (frank / ACME)
+  - Marketing Intern (grace / Globex)
 - Shortlists:
-	- Position 1: charlie (accepted, note set), dana (rejected)
-	- Position 2: evan (shortlisted)
-	- Position 3: dana (shortlisted)
+  - Position 1: charlie (accepted, note set), dana (rejected)
+  - Position 2: evan (shortlisted)
+  - Position 3: dana (shortlisted)
 
 ---
 
@@ -155,6 +155,7 @@ flask staff list
 ```
 
 **What it does:**
+
 - Shows all staff and positions
 - Displays the current shortlist
 - Lists students not yet shortlisted for that position
@@ -195,6 +196,7 @@ flask employer decide --employer-id 3 --position-id 2 --student-id 6 --reject --
 ```
 
 **What it does:**
+
 - `create_position` calls `Employer.create_internship_position(...)`
 - `decide` updates the shortlist row (status + note) and calls `Employer.student_decision(...)` to set/clear the position’s `selected_student_id` and `is_available`
 - On accept, you’ll be prompted to add a note (if not provided)
