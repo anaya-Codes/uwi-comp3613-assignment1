@@ -109,15 +109,14 @@ Create positions and accept/reject shortlisted students:
 flask employer create_position
 
 # With arguments
-flask employer create_position --employer-id 3 --title "Data Intern" --start 2025-10-15 --end 2026-03-31 --company "ACME Corp"
+flask employer create_position --employer-id 7 --title "Data Intern" --start 2025-10-15 --end 2026-03-31 --company "ACME Corp"
 
 # Accept/reject a student from the shortlist (interactive)
-flask employer decide --accept
-flask employer decide --reject
+flask employer decide 
 
 # Direct (skip prompts) and prompt for note on accept if omitted
-flask employer decide --employer-id 3 --position-id 2 --student-id 5 --accept
-flask employer decide --employer-id 3 --position-id 2 --student-id 6 --reject --note "Not a fit this term"
+flask employer decide --employer-id 6 --position-id 2 --student-id 5 --accept
+flask employer decide --employer-id 7 --position-id 2 --student-id 4 --reject --note "Not a fit this term"
 ```
 
 **What it does:**
