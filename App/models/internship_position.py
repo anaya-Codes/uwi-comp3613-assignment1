@@ -16,9 +16,12 @@ class InternshipPosition(db.Model):
     is_available = db.Column(db.Boolean, nullable=False, default=True)
 
     # Relationships
+    # Employer-InternshipPosition relationship established via employer_id foreign key
     employer = db.relationship("Employer", back_populates="positions")
+    # Student-InternshipPosition relationship established via selected_student_id foreign key
     shortlist = db.relationship("ShortlistedStudent", back_populates="position", cascade="all, delete-orphan")
     
+
     def __init__(self, *, employer_id, title, start_date, end_date, company, is_available=True):
         self.employer_id = employer_id
         self.title = title
@@ -26,7 +29,8 @@ class InternshipPosition(db.Model):
         self.end_date = end_date
         self.company = company
         self.is_available = is_available
-
+        
+    # Update availability based on whether a student has been selected and the end date
     def update_availability(self):
         today = date.today()
         self.is_available = (self.selected_student_id is None) and (self.end_date >= today)

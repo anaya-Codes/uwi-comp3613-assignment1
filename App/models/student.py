@@ -9,11 +9,13 @@ from sqlalchemy.orm import joinedload
 class Student (User):
     __tablename__ = "student"
     user_id = db.Column(db.Integer, db.ForeignKey("users.user_id"), primary_key=True)
-   
+    # Relationship to the ShortlistedStudent table
     shortlist_student = db.relationship("ShortlistedStudent", back_populates="student", cascade="all, delete-orphan")
+    #Inheritance setup
     __mapper_args__ = {
         "polymorphic_identity": "student"
     }
+    #calls parent constructor
     def __init__(self, username, password):
        super().__init__(username, password,role="student")
 
@@ -22,7 +24,8 @@ class Student (User):
             'student_id': self.user_id,
             'username': self.username
         }
-
+    
+    # View employer feedback for this student, optionally filtered by status
     def view_employer_feedback(self, status: Optional[str] = None):
             """
             Returns a list of dicts with employer feedback for this student,

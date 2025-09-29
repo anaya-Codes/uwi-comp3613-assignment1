@@ -8,6 +8,9 @@ from App.database import db
 from App.models.internship_position import InternshipPosition
 from App.models.shortlisted_students import ShortlistedStudent
 
+#-----------------------------------------------------------------------------#
+#---------------------INITIALIZE DATABASE WITH SAMPLE DATA---------------------#
+#-----------------------------------------------------------------------------#
 def initialize():
     db.drop_all()
     db.create_all()
@@ -30,7 +33,7 @@ def initialize():
     grace.company = "Globex Ltd"
     db.session.commit()
 
-    # positions
+    # sample intern positions
     pos1 = InternshipPosition(
         employer_id=frank.user_id, title="Data Analyst Intern",
         start_date=date(2025,10,1), end_date=date(2026,3,31),

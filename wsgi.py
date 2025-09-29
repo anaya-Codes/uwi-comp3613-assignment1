@@ -1,6 +1,6 @@
 import click, pytest, sys
 from flask.cli import with_appcontext, AppGroup
-from typing import Optional
+from typing import Optional #for optional parameters
 from App.database import db, get_migrate
 from App.models import User
 #from App.models import Student
@@ -114,7 +114,7 @@ def _get_available_students_for_position(position_id: int):
 @click.option("--note", default=None, help="Optional note to attach to each new shortlist entry")
 
 def shortlist_student_cmd(staff_id: Optional[int], position_id: Optional[int], note: Optional[str]):
-    
+  #allows user to pick a staff, then a position, then add one/many students to the shortlist  
     staff_list = _get_all_staff()
     if not staff_list:
         click.echo("No staff users exist yet."); return
@@ -199,6 +199,7 @@ shortlist_cli = AppGroup("shortlist", help="Shortlist commands")
 @shortlist_cli.command("display", help="Interactively display shortlist for a chosen position")
 @click.option("--position-id", type=int, default=None, help="Optional: preselect a position id")
 def display_shortlist_cmd(position_id: int):
+    #allows user to pick a position, then display the shortlist for that position
     positions = db.session.query(InternshipPosition).order_by(InternshipPosition.position_id.asc()).all()
     if not positions:
         click.echo("No positions exist yet.")
@@ -284,6 +285,7 @@ def _position_shortlist(position_id: int):
 @click.option("--company", default=None, help="Company override (optional)")
 
 def employer_create_position(employer_id: Optional[int], title: Optional[str], start_str: Optional[str], end_str: Optional[str], company: Optional[str]):
+    #allows user to pick an employer, then create a new internship position for that employer
     # pick employer
     emps = db.session.query(Employer).order_by(Employer.user_id.asc()).all()
     if not emps:
@@ -326,6 +328,7 @@ def employer_create_position(employer_id: Optional[int], title: Optional[str], s
 @click.option("--accept/--reject", default=True, help="Decision (default: --accept)")
 @click.option("--note", default=None, help="Optional note (for reject; prompt if accept)")
 def employer_decide(employer_id: Optional[int], position_id: Optional[int], student_id: Optional[int], accept: bool, note: Optional[str]):
+    #allows user to pick an employer, then a position, then accept/reject a student from the shortlist for that position
     emps = db.session.query(Employer).order_by(Employer.user_id.asc()).all()
     if not emps:
         click.echo("No employers exist."); return
@@ -398,13 +401,13 @@ def _print_feedback(rows):
             f"  - position_id={r['position_id']}, title={r['position_title']}, company={r['company']}\n"
             f"    employer={r['employer_username']}  status={r['status']}  note={r['note']}"
         )
-#STUDENT CLI FUNCTIONS END+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # STUDENT VIEW FEEDBACK COMMAND+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 @student_cli.command("view_feedback", help="Interactively view employer feedback for a student")
 @click.option("--student-id", type=int, default=None, help="Preselect student id (optional)")
 @click.option("--status", type=click.Choice(["shortlisted", "accepted", "rejected"], case_sensitive=False), default=None,
               help="Filter by status (optional)")
 def student_view_feedback(student_id: Optional[int], status: Optional[str]):
+    #allows user to pick a student, then view that student's employer feedback, optionally filtered by status
     # choose student
     students = db.session.query(Student).order_by(Student.user_id.asc()).all()
     if not students:
@@ -428,4 +431,7 @@ def student_view_feedback(student_id: Optional[int], status: Optional[str]):
 
 # register the group
 app.cli.add_command(student_cli)
+#STUDENT CLI FUNCTIONS END+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # -----------------------------------------------------------------------------
+#-----------------------------------------------------------------------------#
+#----------------------------END OF PROGRAM----------------------------------------#

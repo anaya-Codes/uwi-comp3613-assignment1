@@ -6,7 +6,7 @@ class User(db.Model):
     user_id = db.Column(db.Integer, primary_key=True)
     username =  db.Column(db.String(20), nullable=False, unique=True)
     password = db.Column(db.String(256), nullable=False)
-    role= db.Column(db.String(256),nullable=False, default="user")
+    role= db.Column(db.String(256),nullable=False, default="user")  #Create role column to distinguish user types
 
     __mapper_args__ = {
         "polymorphic_on": role,

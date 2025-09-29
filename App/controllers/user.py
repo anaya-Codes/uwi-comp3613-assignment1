@@ -6,9 +6,11 @@ from App.database import db
 
 ALLOWED_ROLES = {"user", "staff", "student", "employer"}
 
+#create_user updated to handle different user roles and implement inheritance
+
 def create_user(username, password,role="user"):
     roleGiven = (role or "user").strip().lower()
-    
+    #Confirm role is valid
     if roleGiven not in ALLOWED_ROLES:
         raise ValueError(f"Invalid role '{role}'. Choose from: {', '.join(ALLOWED_ROLES)}")
 

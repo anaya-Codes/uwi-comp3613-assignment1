@@ -1,114 +1,44 @@
 # Internship Platform
 
-[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/#https://github.com/uwidcit/flaskmvc)
-<a href="https://render.com/deploy?repo=https://github.com/uwidcit/flaskmvc">
-<img src="https://render.com/images/deploy-to-render-button.svg" alt="Deploy to Render">
-</a>
+> **Note:** This application is CLI-focused. All features and workflows are accessed via the command line—there is no web interface or UI available when running the development server.
 
-![Tests](https://github.com/uwidcit/flaskmvc/actions/workflows/dev.yml/badge.svg)
+## 🚀 Quick Start (CLI)
 
-## Overview
+Follow these steps to get started quickly:
 
-This project is a Flask-based Internship Platform structured using the Model-View-Controller (MVC) pattern. It provides a robust backend for managing users, staff, students, employers, internship positions, and shortlisting workflows.
-
----
-
-## Demo
-
-- [Postman Collection](#) <!-- Add link if available -->
-
----
-
-## Dependencies
-
-- Python 3 (with pip)
-- All required packages are listed in `requirements.txt`
-
----
-
-## Installation
-
-Install dependencies:
-
-```sh
-pip install -r requirements.txt
-```
-
----
-
-## Configuration Management
-
-**Never commit sensitive config (DB URLs, credentials, API keys).**
-
-### Development
-
-Edit `App/default_config.py` (uses SQLite by default):
-
-```python
-SQLALCHEMY_DATABASE_URI = "sqlite:///temp-database.db"
-SECRET_KEY = "secret key"
-JWT_ACCESS_TOKEN_EXPIRES = 7
-ENV = "DEVELOPMENT"
-```
-
-`config.py` loads these in `load_config()` when `ENV=DEVELOPMENT`.
-
-### Production
-
-Set environment variables in your deployment platform (e.g., Render “Environment” tab).
-
----
-
-## Running the Project
-
-### Development
-
-```sh
-flask run
-```
-
-### Production (with Gunicorn)
-
-```sh
-gunicorn wsgi:app
-```
-
----
-
-## Database Initialization (Seeding Demo Data)
-
-Run this once per fresh database (or to reset dev data):
-
-```sh
-flask init
-```
-
-This seeds:
-
-- Staff: alice, bob
-- Students: charlie, dana, evan
-- Employers: frank (ACME Corp), grace (Globex Ltd)
-- Internship Positions (future-dated):
-  - Data Analyst Intern (frank / ACME)
-  - Software Engineer Intern (frank / ACME)
-  - Marketing Intern (grace / Globex)
-- Shortlists:
-  - Position 1: charlie (accepted, note set), dana (rejected)
-  - Position 2: evan (shortlisted)
-  - Position 3: dana (shortlisted)
-
----
-
-## Database Migrations
-
-If you change models, run:
-
-```sh
-flask db init   # first time only
-flask db migrate
-flask db upgrade
-flask db --help
-```
+1. **Install dependencies**
+   ```sh
+   pip install -r requirements.txt
+   ```
+2. **Initialize the database with demo data**
+   ```sh
+   flask init
+   ```
+3. **Create a user** (example: student)
+   ```sh
+   flask user create teststudent testpass -r student
+   ```
+4. **List all users**
+   ```sh
+   flask user list
+   ```
+5. **Try other CLI commands**
+   - Shortlist a student for a position:
+     ```sh
+     flask staff shortlist_student
+     ```
+   - View shortlisted students:
+     ```sh
+     flask shortlist display
+     ```
+   - View employer feedback for a student:
+     ```sh
+     flask student view_feedback --student-id 1
+     ```
+6. **Run all tests**
+   ```sh
+   pytest
+   ```
 
 ---
 
@@ -156,11 +86,6 @@ flask staff list
 
 **What it does:**
 
-- Shows all staff and positions
-- Displays the current shortlist
-- Lists students not yet shortlisted for that position
-- Lets you add one or more `student_ids` (comma-separated)
-
 ### Shortlist (View)
 
 Display shortlisted students for a position:
@@ -197,10 +122,6 @@ flask employer decide --employer-id 3 --position-id 2 --student-id 6 --reject --
 
 **What it does:**
 
-- `create_position` calls `Employer.create_internship_position(...)`
-- `decide` updates the shortlist row (status + note) and calls `Employer.student_decision(...)` to set/clear the position’s `selected_student_id` and `is_available`
-- On accept, you’ll be prompted to add a note (if not provided)
-
 ### Student
 
 View employer feedback (status + note) for a student:
@@ -215,8 +136,6 @@ flask student view_feedback --student-id 5 --status rejected
 ```
 
 Shows for each shortlisted position: `position_id`, `title`, `company`, `employer_username`, `status`, `note`.
-
----
 
 ## Testing
 
@@ -236,7 +155,139 @@ coverage report
 coverage html  # outputs ./htmlcov
 ```
 
+## 📝 Common CLI Commands
+
+Run these from the project root directory:
+
+- **Install dependencies:**
+  ```sh
+  pip install -r requirements.txt
+  ```
+- **Initialize database:**
+  ```sh
+  flask init
+  ```
+- **Create a user:**
+  ```sh
+  flask user create <username> <password> -r <role>
+  ```
+- **List all users:**
+  ```sh
+  flask user list
+  ```
+- **Shortlist students for a position:**
+  ```sh
+  flask staff shortlist_student
+  ```
+- **View shortlisted students:**
+  ```sh
+  flask shortlist display
+  ```
+- **Create a new position (employer):**
+  ```sh
+  flask employer create_position
+  ```
+- **Accept/reject a student (employer):**
+  ```sh
+  flask employer decide --accept
+  flask employer decide --reject
+  ```
+- **View employer feedback for a student:**
+  ```sh
+  flask student view_feedback --student-id <id>
+  ```
+- **Run all tests:**
+  ```sh
+  pytest
+  ```
+
 ---
+
+[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/#https://github.com/uwidcit/flaskmvc)
+<a href="https://render.com/deploy?repo=https://github.com/uwidcit/flaskmvc">
+<img src="https://render.com/images/deploy-to-render-button.svg" alt="Deploy to Render">
+</a>
+
+![Tests](https://github.com/uwidcit/flaskmvc/actions/workflows/dev.yml/badge.svg)
+
+## Overview
+
+This project is a Flask-based Internship Platform structured using the Model-View-Controller (MVC) pattern. It provides a robust backend for managing users, staff, students, employers, internship positions, and shortlisting workflows.
+
+## Demo
+
+## Dependencies
+
+## Installation
+
+Install dependencies:
+
+```sh
+pip install -r requirements.txt
+```
+
+## Configuration Management
+
+**Never commit sensitive config (DB URLs, credentials, API keys).**
+
+### Development
+
+Edit `App/default_config.py` (uses SQLite by default):
+
+```python
+SQLALCHEMY_DATABASE_URI = "sqlite:///temp-database.db"
+SECRET_KEY = "secret key"
+JWT_ACCESS_TOKEN_EXPIRES = 7
+ENV = "DEVELOPMENT"
+```
+
+`config.py` loads these in `load_config()` when `ENV=DEVELOPMENT`.
+
+### Production
+
+Set environment variables in your deployment platform (e.g., Render “Environment” tab).
+
+## Running the Project
+
+### Development
+
+```sh
+flask run
+```
+
+### Production (with Gunicorn)
+
+```sh
+gunicorn wsgi:app
+```
+
+## Database Initialization (Seeding Demo Data)
+
+Run this once per fresh database (or to reset dev data):
+
+```sh
+flask init
+```
+
+This seeds:
+
+- Data Analyst Intern (frank / ACME)
+- Software Engineer Intern (frank / ACME)
+- Marketing Intern (grace / Globex)
+- Position 1: charlie (accepted, note set), dana (rejected)
+- Position 2: evan (shortlisted)
+- Position 3: dana (shortlisted)
+
+## Database Migrations
+
+If you change models, run:
+
+```sh
+flask db init   # first time only
+flask db migrate
+flask db upgrade
+flask db --help
+```
 
 ## Troubleshooting
 
@@ -270,8 +321,6 @@ If you changed relationships/columns and see mapper errors, ensure both sides’
 ### Python 3.9 Typing
 
 If you’re on Python 3.9, use `Optional[str]` instead of `str | None` in function annotations.
-
----
 
 ## Deploying
 
