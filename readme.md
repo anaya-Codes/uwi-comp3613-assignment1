@@ -2,7 +2,7 @@
 
 > **Note:** This application is CLI-focused. All features and workflows are accessed via the command line—there is no web interface or UI available when running the development server.
 
-## 🚀 Quick Start (CLI)
+## Quick Start (CLI)
 
 Follow these steps to get started quickly:
 
